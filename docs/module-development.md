@@ -27,7 +27,7 @@
 
 ### 目录和命名
 
-- 模块目录放在 `apps/server/src/modules/{module}/`
+- 管理端模块目录放在 `server/apps/admin-api/src/modules/{module}/`；跨应用能力放在 `server/libs/{library}/`
 - 目录名使用 `kebab-case`
 - 模块核心文件命名为 `{module}.module.ts`、`{module}.controller.ts`、`{module}.service.ts`
 - DTO 文件优先使用 `req-{module}.dto.ts`
@@ -64,11 +64,11 @@
 
 ### 页面目录与接口分层
 
-- 页面目录放在 `apps/web/src/views/{module}/`
+- 页面目录放在 `web/src/views/{module}/`
 - 页面文件使用 camelCase，例如 `user.vue`
 - 组件文件使用 PascalCase，例如 `UserDialog.vue`
-- 模块业务接口放在 `apps/web/src/views/{module}/service.ts`
-- `apps/web/src/api/auth.ts` 只保留登录、用户信息、路由、权限等全局接口
+- 模块业务接口放在 `web/src/views/{module}/service.ts`
+- `web/src/api/auth.ts` 只保留登录、用户信息、路由、权限等全局接口
 
 如果你在 `api/auth.ts` 中开始增加业务模块 CRUD，说明接口分层已经跑偏。
 

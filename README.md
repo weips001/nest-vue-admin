@@ -8,25 +8,26 @@
 
 ```bash
 # 1. 安装依赖
-pnpm i
+pnpm --dir server install
+pnpm --dir web install
 
 # 2. 复制服务端环境变量
-cp apps/server/.env.example apps/server/.env
+cp server/.env.example server/.env
 
 # 3. 创建 MySQL 数据库（名称需与 DATABASE_URL 一致）
 # 例如：nva
 
 # 4. 初始化数据库结构和种子数据
-cd apps/server
+cd server
 pnpm run db:m
 pnpm run seed
-cd ../..
+cd ..
 
 # 5. 回到根目录启动前后端
 pnpm run dev
 ```
 
-启动后访问 `http://localhost:5173`，默认账号 `admin / 123456`。
+启动后访问 `http://localhost:5173`，默认账号 `admin / 123456`。开发小程序时，再安装 `miniapp` 依赖并参考 [小程序快速开始](docs/miniapp-quickstart.md)。
 
 最小依赖说明：
 - 默认 `CACHE_MODE=memory`，本地首次启动不依赖 Redis
@@ -45,14 +46,16 @@ pnpm run dev
 ```bash
 git clone https://github.com/weips001/nest-vue-admin.git
 cd nest-vue-admin
-pnpm i
+pnpm --dir server install
+pnpm --dir web install
+pnpm --dir miniapp install
 ```
 
 ### 2.1 配置数据库连接
 首先，你需要让服务端程序能够访问到你的 MySQL 数据库。
 
 **操作步骤：**
-1. 找到 `apps/server/.env` 文件
+1. 找到 `server/.env` 文件
 2. 复制 `.env.example` 文件并更改名称保存为 `.env` 文件
 3. 将 `DATABASE_URL` 修改为你的实际连接信息：
 
@@ -77,7 +80,7 @@ DATABASE_URL="mysql://root:password@127.0.0.1:3306/nva?connection_limit=20&pool_
 
 ```bash
 # 1. 进入服务端目录
-cd apps/server
+cd server
 
 # 2. 执行模型同步（生成物理表）
 pnpm run db:m
@@ -99,14 +102,19 @@ pnpm run dev
 - 前端服务默认运行在 `http://localhost:5173`
 - 后端服务默认运行在 `http://127.0.0.1:3333`
 
-> 前端开发代理默认转发到 `http://127.0.0.1:3333`，请确保 `apps/server/.env` 中的 `APP_PORT` 与此保持一致。
+> 前端开发代理默认转发到 `http://127.0.0.1:3333`，请确保 `server/.env` 中的 `APP_PORT` 与此保持一致。小程序 API 默认运行在 `3334`。默认 `pnpm run dev` 不启动小程序；真实联调配置好微信凭据后使用 `pnpm run dev:all`，本地 mock 演示使用 `pnpm run dev:demo`。
 
 ### 3.2 常用根目录命令
 ```bash
-pnpm run start   # 并行启动前后端
-pnpm run build   # 构建 server 和 web
-pnpm run lint    # 执行 server 和 web 的 lint
-pnpm run test    # 执行 server 和 web 的测试
+pnpm run dev        # 默认启动 PC 管理端 API 和 Web
+pnpm run dev:all    # 启动全部服务，需先配置微信凭据
+pnpm run dev:admin  # 只启动 PC 管理端 API 和 Web
+pnpm run dev:wx     # 只启动小程序 API 和 miniapp
+pnpm run dev:demo   # 启动全部服务并启用 mock 登录/支付
+pnpm run start      # 启动已构建的管理端 API
+pnpm run build   # 构建 server、web 和 miniapp
+pnpm run lint    # 执行三个工程的检查
+pnpm run test    # 执行根脚本和三个工程的测试
 ```
 
 ## 🚧 生产部署

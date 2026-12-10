@@ -8,60 +8,56 @@ jobs:
   deploy:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
+          node-version: 22
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
+          version: 10.15.0
+      - name: Install server
+        run: pnpm --dir server install --frozen-lockfile
+      - name: Install web
+        run: pnpm --dir web install --frozen-lockfile
+      - name: Install miniapp
+        run: pnpm --dir miniapp install --frozen-lockfile
       - name: Generate Prisma Client
-        run: pnpm --filter server exec prisma generate
-
-      - name: Build frontend
-        run: pnpm --filter web build-only
-
-      - name: Build backend
-        run: pnpm --filter server build
-
+        run: pnpm --dir server db:g
+      - name: Build server applications
+        run: pnpm --dir server build
+      - name: Build web
+        run: pnpm --dir web build
+      - name: Build miniapp
+        run: pnpm --dir miniapp build:mp-weixin
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
-
-      - name: Deploy frontend
-        run: rsync -avz --delete apps/web/dist/ root@${{ secrets.SERVER_HOST }}:/www/nva/web/dist/
-
-      - name: Deploy backend
+          ssh-keyscan -H "${{ secrets.SERVER_HOST }}" >> ~/.ssh/known_hosts
+      - name: Deploy web
+        run: rsync -avz --delete web/dist/ "root@${{ secrets.SERVER_HOST }}:/www/nva/web/dist/"
+      - name: Deploy server applications and schema
         run: |
-          rsync -avz --delete \
-            --exclude='node_modules' \
-            --exclude='.env' \
-            apps/server/dist/ root@${{ secrets.SERVER_HOST }}:/www/nva/server/dist/
-
-          rsync -avz apps/server/prisma/ root@${{ secrets.SERVER_HOST }}:/www/nva/server/prisma/
-          rsync -avz apps/server/package.json root@${{ secrets.SERVER_HOST }}:/www/nva/server/
-          rsync -avz pnpm-lock.yaml root@${{ secrets.SERVER_HOST }}:/www/nva/server/
-
-      - name: Restart backend
+          rsync -avz --delete --exclude='node_modules' --exclude='.env' server/dist/ "root@${{ secrets.SERVER_HOST }}:/www/nva/server/dist/"
+          rsync -avz server/prisma/ "root@${{ secrets.SERVER_HOST }}:/www/nva/server/prisma/"
+          rsync -avz server/package.json server/pnpm-lock.yaml server/ecosystem.config.js "root@${{ secrets.SERVER_HOST }}:/www/nva/server/"
+      - name: Restart services after migration
         run: |
-          ssh root@${{ secrets.SERVER_HOST }} << 'EOF'
+          ssh "root@${{ secrets.SERVER_HOST }}" <<'EOF'
+            set -e
             cd /www/nva/server
-            pnpm install --frozen-lockfile
-            npx prisma migrate deploy
-            pnpm seed
-            pm2 restart nva
+            pnpm install --prod --frozen-lockfile
+            pnpm run db:g
+            pnpm run db:d
+            NVA_PM2_ENTRY="$(pm2 jlist | node -e 'const fs = require("node:fs"); const app = JSON.parse(fs.readFileSync(0, "utf8")).find(item => item.name === "nva"); process.stdout.write(app?.pm2_env?.pm_exec_path || "");')"
+            if [ -n "$NVA_PM2_ENTRY" ] && [ "$NVA_PM2_ENTRY" != "$PWD/dist/apps/admin-api/main.js" ]; then
+              pm2 delete nva
+            fi
+            pm2 startOrReload ecosystem.config.js --only nva --update-env
+            if pm2 describe nva-wx >/dev/null 2>&1; then pm2 restart nva-wx --update-env; fi
           EOF

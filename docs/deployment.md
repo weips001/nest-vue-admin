@@ -10,7 +10,7 @@
 
 ## 2. JWT 密钥
 
-- `apps/server/.env.example` 中默认的 `JWT_SECRET=your-secret-key-change-me` 仅用于本地开发
+- `server/.env.example` 中默认的 `JWT_SECRET=your-secret-key-change-me` 仅用于本地开发
 - 生产环境必须替换为高强度随机密钥，且长度不少于 16 位
 - 更换 `JWT_SECRET` 会导致旧 token 全部失效，建议在切换窗口内执行
 
@@ -28,7 +28,7 @@
 
 ## 4. CORS 配置
 
-- 当前服务端在 [main.ts](/Users/weipengshuai/Desktop/git/nest-vue/apps/server/src/main.ts:19) 中直接调用了 `app.enableCors()`
+- 管理端服务在 `server/apps/admin-api/src/main.ts` 中直接调用了 `app.enableCors()`
 - 这意味着默认是放开的跨域策略
 - 生产环境建议改为显式允许你的前端域名，而不是继续全开放
 
@@ -73,3 +73,13 @@
 - 已确认上传目录可写且可持久化
 - 已确认 `UPLOAD_LOCAL_BASE_URL` 或 OSS 地址为真实生产地址
 - 已确认是否需要收紧 CORS
+
+## 10. 平铺工程与双后端部署
+
+- 根目录不再是 pnpm workspace；`server`、`web`、`miniapp` 分别维护自己的依赖和锁文件。
+- `server` 内部仍是 Nest workspace，包含 `admin-api`、`wx-api` 和 `server/libs` 共享库。
+- 生产环境可分别运行 `server/dist/apps/admin-api/main.js` 与 `server/dist/apps/wx-api/main.js`；只使用 PC 时可以不启动 wx-api。
+- 小程序 AppSecret、商户证书、私钥和 API v3 密钥只能放在服务端 `server/.env`。管理端和 wx-api 共用这个配置文件；后台单独运行时不会强制要求微信登录配置。
+- 部署服务器使用 `pnpm install --prod --frozen-lockfile` 安装依赖后，依次执行 `pnpm run db:g` 和 `pnpm run db:d`，成功后再重启服务。Prisma CLI 保留在生产依赖中，并与 `@prisma/client` 固定为同一版本；不要依赖安装脚本自动生成 Client，也不要复用 CI 机器生成的引擎文件。
+- 发布先执行一次 `prisma migrate deploy`。首次建库使用完整 `seed`，后续小程序菜单和权限使用幂等的 `seed:wx-template`，不要每次发布执行全量 seed。
+- 管理端沿用线上 PM2 进程名 `nva`。部署同步 `server/ecosystem.config.js`，读取 `nva` 当前入口；若仍指向旧入口，先仅删除 `nva` 进程记录，再使用新配置启动。新入口为 `dist/apps/admin-api/main.js`，工作目录固定为 `server`。已使用新入口时正常执行 `startOrReload`；首次切换和 fork 重启均可能短暂中断，不改动其他 PM2 应用。首次切换后确认服务正常，再执行 `pm2 save` 保存进程列表。微信 API 只重启已存在的 `nva-wx`，不会自动首次启动。

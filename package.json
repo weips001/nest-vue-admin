@@ -2,26 +2,21 @@
   "name": "nest-vue-admin",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "dev": "pnpm --parallel --filter ./apps/server --filter ./apps/web run dev",
-    "start": "pnpm --parallel --filter ./apps/server --filter ./apps/web run start",
-    "build": "pnpm --filter ./apps/server run build && pnpm --filter ./apps/web run build",
-    "lint": "pnpm --filter ./apps/server run lint && pnpm --filter ./apps/web run lint",
-    "test": "pnpm --filter ./apps/server run test && pnpm --filter ./apps/web run test:run"
-  },
-  "devDependencies": {
-    "eslint": "^9.18.0",
-    "prettier": "^3.4.2",
-    "prettier-plugin-organize-imports": "^4.3.0",
-    "typescript": "^5.7.3"
+    "dev": "node scripts/dev.mjs",
+    "dev:admin": "node scripts/dev.mjs admin",
+    "dev:all": "node scripts/dev.mjs all",
+    "dev:wx": "node scripts/dev.mjs wx",
+    "dev:demo": "node scripts/dev.mjs demo",
+    "start": "pnpm --dir server start",
+    "build": "pnpm --dir server build && pnpm --dir web build && pnpm --dir miniapp build:mp-weixin",
+    "test": "node --test scripts/*.test.mjs && pnpm --dir server test --runInBand && pnpm --dir web test:run && pnpm --dir miniapp test:run",
+    "lint": "pnpm --dir server lint:check && pnpm --dir web lint:check && pnpm --dir miniapp lint:check",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "pnpm": {
-    "overrides": {
-    "typescript": "5.7.3"
-    }
-  }
+  "private": true,
+  "packageManager": "pnpm@10.15.0"
 }

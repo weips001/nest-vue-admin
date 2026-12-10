@@ -1,0 +1,65 @@
+{
+  "name": "nest-vue-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.10.0",
+  "scripts": {
+    "prepare": "node scripts/create-base-files.js",
+    "predev:mp-weixin": "node scripts/create-base-files.js",
+    "prebuild:mp-weixin": "node scripts/create-base-files.js",
+    "dev:mp-weixin": "cross-env CHOKIDAR_USEPOLLING=1 uni -p mp-weixin",
+    "build:mp-weixin": "cross-env CHOKIDAR_USEPOLLING=1 uni build -p mp-weixin",
+    "type-check": "vue-tsc --noEmit",
+    "lint:check": "vue-tsc --noEmit",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-4070620250821001",
+    "@dcloudio/uni-components": "3.0.0-4070620250821001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-4070620250821001",
+    "@wot-ui/ui": "2.3.2",
+    "dayjs": "1.11.10",
+    "pinia": "2.0.36",
+    "vue": "3.5.39",
+    "z-paging": "2.8.7"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/uni-cli-shared": "3.0.0-4070620250821001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-4070620250821001",
+    "@iconify-json/carbon": "1.2.23",
+    "@iconify/utils": "3.1.3",
+    "@types/node": "20.19.43",
+    "@uni-helper/uni-types": "1.5.0",
+    "@uni-helper/unocss-preset-uni": "0.2.11",
+    "@uni-helper/vite-plugin-uni-components": "0.2.3",
+    "@uni-helper/vite-plugin-uni-manifest": "0.2.12",
+    "@uni-helper/vite-plugin-uni-pages": "0.3.23",
+    "@unocss/preset-legacy-compat": "66.0.0",
+    "@vue/runtime-core": "3.5.39",
+    "cross-env": "10.0.0",
+    "miniprogram-api-typings": "4.1.3",
+    "sass": "1.77.8",
+    "typescript": "5.8.3",
+    "unocss": "66.0.0",
+    "unplugin-auto-import": "20.1.0",
+    "vite": "5.2.8",
+    "vite-plugin-restart": "1.0.0",
+    "vitest": "3.2.4",
+    "vue-tsc": "3.3.6"
+  },
+  "pnpm": {
+    "overrides": {
+      "unconfig": "7.3.2"
+    },
+    "packageExtensions": {
+      "@dcloudio/uni-h5-vite@3.0.0-4070620250821001": {
+        "dependencies": {
+          "vite": "5.2.8"
+        }
+      }
+    }
+  }
+}

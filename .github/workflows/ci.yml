@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: server
+            path: server
+          - name: web
+            path: web
+          - name: miniapp
+            path: miniapp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+      - run: pnpm --dir ${{ matrix.path }} install --frozen-lockfile
+      - name: Verify server
+        if: matrix.name == 'server'
+        run: pnpm --dir server db:g && pnpm --dir server test --runInBand && pnpm --dir server build
+      - name: Verify web
+        if: matrix.name == 'web'
+        run: pnpm --dir web test:run && pnpm --dir web type-check && pnpm --dir web build
+      - name: Verify miniapp
+        if: matrix.name == 'miniapp'
+        run: pnpm --dir miniapp test:run && pnpm --dir miniapp type-check && pnpm --dir miniapp build:mp-weixin

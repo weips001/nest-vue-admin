@@ -13,25 +13,30 @@
 推荐最短启动方式：
 
 ```bash
-pnpm i
-cp apps/server/.env.example apps/server/.env
-cd apps/server
+pnpm --dir server install
+pnpm --dir web install
+cp server/.env.example server/.env
+cd server
 pnpm run db:m
 pnpm run seed
-cd ../..
+cd ..
 pnpm run dev
 ```
 
 提交前请至少完成以下检查：
 
-- 明确本次改动影响的是 `apps/server`、`apps/web` 还是根目录工程配置
+- 明确本次改动影响的是 `server`、`web`、`miniapp` 还是根目录工程配置
 - 运行与改动范围对应的测试或校验命令
 - 如果没有运行测试，在 PR 中明确说明原因
 
 常用根目录命令：
 
 ```bash
-pnpm run dev
+pnpm run dev        # 默认启动 PC 管理端
+pnpm run dev:all    # 全部服务，需先配置微信凭据
+pnpm run dev:admin  # PC 管理端
+pnpm run dev:wx     # 小程序
+pnpm run dev:demo   # mock 演示
 pnpm run build
 pnpm run lint
 pnpm run test
@@ -42,7 +47,7 @@ pnpm run test
 ### 后端
 
 - 技术栈：NestJS + Prisma + MySQL + Redis，使用 TypeScript 严格模式
-- 业务模块目录：`apps/server/src/modules/{module}/`
+- 管理端业务模块目录：`server/apps/admin-api/src/modules/{module}/`；共享能力放在 `server/libs/{library}/`
 - Controller 只负责路由分发，业务逻辑放在 Service
 - 分页入参应继承 `PaginationDto`
 - 业务异常统一使用 `ApiException`
@@ -52,9 +57,9 @@ pnpm run test
 ### 前端
 
 - 技术栈：Vue3 + Element Plus + Pinia，使用 Composition API 和 `<script setup>`
-- 页面目录：`apps/web/src/views/{module}/`
-- 全局基础接口放在 `apps/web/src/api/auth.ts`
-- 业务模块接口放在 `apps/web/src/views/{module}/service.ts`
+- 页面目录：`web/src/views/{module}/`
+- 全局基础接口放在 `web/src/api/auth.ts`
+- 业务模块接口放在 `web/src/views/{module}/service.ts`
 - 使用 `storeToRefs` 解构 Pinia 状态，避免模板中多层嵌套访问
 - 样式优先使用 CSS/SCSS 类控制，避免内联 style
 - 对象操作优先使用扩展运算符或 `Object.assign`

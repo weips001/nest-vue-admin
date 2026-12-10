@@ -59,7 +59,7 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 generated/prisma
 .DS_Store
 
-apps/server/uploads
+server/uploads
 **/.DS_Store
 **/.idea
 **/.idea/**
@@ -71,3 +71,8 @@ apps/server/uploads
 **/logs/**
 **/uploads
 **/uploads/**
+
+.pnpm-store/
+
+# Local database artifact
+/server/prisma.db

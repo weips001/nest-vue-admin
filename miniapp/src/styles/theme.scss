@@ -1,0 +1,75 @@
+@import './variables.scss';
+
+page {
+  min-height: 100%;
+  background: $page-bg;
+  color: $text-main;
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+html,
+page {
+  --primary-color: #2f5f53;
+}
+
+.page-shell {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24rpx;
+  background: $page-bg;
+}
+
+:deep(.wd-button),
+.wd-button {
+  border-radius: 18rpx;
+}
+
+:deep(.wd-button.is-primary),
+:deep(.wd-button--primary),
+.wd-button.is-primary,
+.wd-button--primary {
+  color: #fffaf2;
+  background: #2f5f53;
+  border-color: #2f5f53;
+}
+
+:deep(.wd-button.is-plain),
+:deep(.wd-button--plain),
+.wd-button.is-plain,
+.wd-button--plain {
+  color: #2f5f53;
+  background: #fbfdf8;
+  border-color: rgba(47, 95, 83, 0.28);
+}
+
+button[type='primary'],
+uni-button[type='primary'] {
+  color: #fffaf2;
+  background-color: #2f5f53;
+}
+
+button[type='primary'][plain],
+uni-button[type='primary'][plain] {
+  color: #2f5f53;
+  border-color: #2f5f53;
+  background-color: transparent;
+}
+
+button[loading][type='primary'],
+uni-button[loading][type='primary'],
+.button-hover[type='primary'] {
+  color: rgba(255, 250, 242, 0.72);
+  background-color: #244a41;
+}
+
+.section-title {
+  margin: 34rpx 0 18rpx;
+  color: $text-main;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.muted-text {
+  color: $text-muted;
+  font-size: 26rpx;
+}
